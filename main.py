@@ -26,13 +26,26 @@ def get_int_value_default(_config: dict, _key, default):
     _config.setdefault(_key, default)
     return int(_config.get(_key))
 
-
-# 获取最大和最小步数
+# 获取当前时段对应的最大和最小步数
 def get_min_max_by_time(hour=None, minute=None):
-    min_step = get_int_value_default(config, 'MIN_STEP', 18000)
-    max_step = get_int_value_default(config, 'MAX_STEP', 25000)
-    return min_step, max_step
+    if hour is None:
+        hour = time_bj.hour
+    if minute is None:
+        minute = time_bj.minute
 
+    min_step = get_int_value_default(config, 'MIN_STEP', 25000)
+    max_step = get_int_value_default(config, 'MAX_STEP', 35000)
+
+    # 每2小时一段，全天12段
+    slots = 12
+    slot_index = hour // 2
+    if slot_index >= slots:
+        slot_index = slots - 1
+
+    slot_width = (max_step - min_step) / slots
+    slot_min = int(min_step + slot_index * slot_width)
+    slot_max = int(min_step + (slot_index + 1) * slot_width)
+    return slot_min, slot_max
 
 # 虚拟ip地址
 def fake_ip():
@@ -307,8 +320,8 @@ if __name__ == "__main__":
         config = {
             "USER": os.environ.get("USER"),
             "PWD": os.environ.get("PWD"),
-            "MIN_STEP": os.environ.get("MIN_STEP", "18000"),
-            "MAX_STEP": os.environ.get("MAX_STEP", "25000"),
+            "MIN_STEP": os.environ.get("MIN_STEP", "25000"),
+            "MAX_STEP": os.environ.get("MAX_STEP", "35000"),
             "PUSH_PLUS_TOKEN": os.environ.get("PUSH_PLUS_TOKEN", ""),
             "PUSH_PLUS_HOUR": os.environ.get("PUSH_PLUS_HOUR", ""),
             "PUSH_PLUS_MAX": os.environ.get("PUSH_PLUS_MAX", "30"),
